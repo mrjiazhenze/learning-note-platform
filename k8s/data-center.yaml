@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-center
+  namespace: learning-note
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: data-center
+  template:
+    metadata:
+      labels:
+        app: data-center
+    spec:
+      containers:
+        - name: data-center
+          image: learning-note/data-center:latest
+          env:
+            - name: MYSQL_HOST
+              value: "mysql"
+            - name: REDIS_HOST
+              value: "redis"
+            - name: NACOS_ADDR
+              value: "nacos:8848"
+          ports:
+            - containerPort: 8082
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-center
+  namespace: learning-note
+spec:
+  selector:
+    app: data-center
+  ports:
+    - port: 8082
+      targetPort: 8082

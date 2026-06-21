@@ -1,0 +1,28 @@
+# API 网关配置
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway                         # 服务名称，注册到 Nacos 时使用
+
+  cloud:
+    # Nacos 服务注册与发现
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+
+    # Spring Cloud Gateway 路由配置
+    gateway:
+      routes:
+        # 用户中心路由：/api/user/** 转发到 user-center 服务
+        - id: user-center
+          uri: lb://user-center           # lb:// 表示从 Nacos 负载均衡
+          predicates:
+            - Path=/api/user/**
+
+        # 数据中心路由：/api/note/** 转发到 data-center 服务
+        - id: data-center
+          uri: lb://data-center
+          predicates:
+            - Path=/api/note/**
